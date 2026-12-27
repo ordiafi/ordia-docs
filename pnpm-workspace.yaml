@@ -1,0 +1,10 @@
+# Settings for pnpm. It ignores npm's "overrides" in package.json, so the
+# same overrides are here; keep the two in step. npm, Yarn and Bun skip this file.
+allowBuilds:
+  "esbuild": true
+overrides:
+  "es-define-property": "npm:@socketregistry/es-define-property@^1.0.7"
+  "object-assign": "npm:@socketregistry/object-assign@^1.0.5"
+  "safer-buffer": "npm:@socketregistry/safer-buffer@^1.0.10"
+  "side-channel": "npm:@socketregistry/side-channel@^1.0.10"
+  "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
