@@ -1,2 +1,142 @@
-# ordia-docs
-Ordia Finance user and developer documentation
+# Folio
+
+[![CI](https://github.com/nizarsyahmi37/folio/actions/workflows/ci.yml/badge.svg)](https://github.com/nizarsyahmi37/folio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Documentation starter: Next.js, MDX, Tailwind, and shadcn/ui. Write in `content/docs/`, ship a reading experience with sidebar, table of contents, search, highlighted code and light/dark themes.
+
+## Create a new site
+
+```bash
+npm create folio@latest my-docs
+cd my-docs
+npm run dev
+```
+
+Requires Node.js 20.9 or later. See [`packages/create-folio`](packages/create-folio) for options.
+
+## Quick start (this repo)
+
+```bash
+npm install
+npm run dev
+```
+
+| Route | URL |
+| --- | --- |
+| Home | http://localhost:3000 |
+| Docs | http://localhost:3000/docs |
+| Workspace (placeholder) | http://localhost:3000/dashboard |
+
+## Customize
+
+1. **Branding** — [`lib/site-config.ts`](lib/site-config.ts) (name, tagline, description).
+2. **Navigation** — `links`, `layout` (`"notebook"` or `"docs"`) and `banner` in the same file.
+3. **Logo** — [`components/folio-logo.tsx`](components/folio-logo.tsx).
+4. **Environment** — copy [`.env.example`](.env.example) to `.env.local`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GITHUB_REPO` (GitHub link and "Edit this page"), `FEEDBACK_WEBHOOK_URL` (page feedback).
+5. **shadcn/ui** — add components with `npx shadcn add <name>`. shadcn's Tailwind CSS is copied into [`app/shadcn.css`](app/shadcn.css) rather than installed; update it with `npm run update:shadcn-css`.
+
+## Write docs
+
+Add MDX under [`content/docs/`](content/docs/). File paths become URLs:
+
+| File | URL |
+| --- | --- |
+| `content/docs/index.mdx` | `/docs` |
+| `content/docs/guide/setup.mdx` | `/docs/guide/setup` |
+
+**Frontmatter** (recommended):
+
+```yaml
+---
+title: Page title
+description: Short summary for SEO and previews
+---
+```
+
+**Sidebar** — add `meta.json` in each folder:
+
+```json
+{
+  "index": { "title": "Introduction", "order": 1 },
+  "setup": { "title": "Setup", "order": 2 }
+}
+```
+
+Or list the order explicitly, with separators and links:
+
+```json
+{
+  "title": "Guides",
+  "defaultOpen": true,
+  "pages": ["setup", "---Advanced---", "...", "[GitHub](https://github.com/you/repo)"]
+}
+```
+
+`"..."` adds every page not listed; without it, unlisted pages stay out of the sidebar (they still have URLs). Add `"root": true` to a top-level folder's `meta.json` to make it a section with its own tab. Invalid frontmatter or `meta.json` fails the build with the file and field named.
+
+**Code blocks** — highlighted at build time in both themes, at 7:1 contrast. `title="file.ts"`, `lineNumbers`, `{1,3-5}` line highlights and `// [!code ++]` notation work in the fence; ```` ```npm ```` blocks become npm / pnpm / yarn / bun tabs, ```` ```ts ts2js ```` adds a JavaScript tab and ```` ```ts twoslash ```` shows types on hover.
+
+**MDX components** — `Callout`, `Tabs`, `Steps`, `Cards`, `Accordions`, `Files`, `TypeTable`, `AutoTypeTable`, `GithubInfo`, `CodeGroup`, `InlineTOC`, `FolioImage`, `FolioVideo`, `<Ad />` (see [`components/docs/mdx/index.tsx`](components/docs/mdx/index.tsx)). GitHub alerts (`> [!NOTE]`) and `:::tip` blocks become callouts; ```` ```files ```` blocks become file trees; ```` ```mermaid ```` blocks become diagrams; `$…$` is math (KaTeX).
+
+**Images and includes** — images get their size at build time and open full size on click; `./image.png` next to a page works. `<include>./shared.mdx</include>` or `<include>lib/x.ts#region</include>` pulls in other files.
+
+**Link checking** — `npm run validate-links` (also run before every build) fails on links to missing pages or `#anchors`; add `-- --external` to check external links.
+
+**Search** — ⌘K / Ctrl K or `/`. Runs in the browser from an index built at `/api/search`; no service needed.
+
+The docs site itself (`npm run dev`, then `/docs`) covers each of these in detail.
+
+## Project layout
+
+```
+content/docs/     # Your MDX (edit here)
+lib/docs.ts       # Loads content from disk (swap for CMS/API later)
+lib/site-config.ts
+components/docs/  # Sidebar, TOC, pager, MDX
+app/              # Routes: home, docs, dashboard
+```
+
+## Deploy
+
+```bash
+npm run build
+npm start
+```
+
+Works on Vercel and any Node host. Set `NEXT_PUBLIC_SITE_URL` to your public URL. For "Last updated" dates from git history, build from a full clone (`fetch-depth: 0` on GitHub Actions, `VERCEL_DEEP_CLONE=true` on Vercel).
+
+## Google AdSense (optional)
+
+Ads are **off** until you set env vars (see [`.env.example`](.env.example)).
+
+```mdx
+<Ad />
+```
+
+Disable automatic doc placements on a page with frontmatter `ads: false`.
+
+## Accessibility (optional)
+
+High-contrast theme tokens and focus styles in light and dark mode. After changing colors:
+
+```bash
+npm run verify:a11y
+```
+
+## Contributing
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run verify:a11y
+npm run build
+```
+
+CI runs these checks and the `create-folio` smoke test on every push and pull request.
+
+## License
+
+[MIT](LICENSE)

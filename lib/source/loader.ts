@@ -1,0 +1,380 @@
+import matter from "gray-matter";
+import { parseMeta, type FolderMeta, type MetaEntry } from "./meta";
+import { parseFrontmatter, type DocFrontmatter } from "./schema";
+import type { ContentSource } from "./types";
+
+export type DocPage = {
+  slug: string[];
+  href: string;
+  /** Path inside the source, e.g. `guides/setup.mdx`. */
+  path: string;
+  /** Where the file lives (absolute path for the file system source). */
+  filePath: string;
+  frontmatter: DocFrontmatter & { title: string };
+  content: string;
+  lastModified?: Date;
+};
+
+export type NavPage = {
+  type: "page";
+  name: string;
+  title: string;
+  href: string;
+  slug: string[];
+  order: number;
+  hidden: boolean;
+  /** Lucide icon name from the page's frontmatter. */
+  icon?: string;
+};
+
+export type NavFolder = {
+  type: "folder";
+  /** Folder path inside the source, e.g. `guides/advanced`. Unique. */
+  id: string;
+  name: string;
+  title: string;
+  href?: string;
+  slug?: string[];
+  order: number;
+  hidden: boolean;
+  /** Top-level section, for section tabs. */
+  root?: boolean;
+  /** Expanded in the sidebar even when no page inside is active. */
+  defaultOpen?: boolean;
+  icon?: string;
+  children: NavItem[];
+};
+
+export type NavSeparator = {
+  type: "separator";
+  name: string;
+  title: string;
+  order: number;
+  hidden: false;
+};
+
+export type NavLink = {
+  type: "link";
+  name: string;
+  title: string;
+  href: string;
+  external: boolean;
+  order: number;
+  hidden: false;
+};
+
+export type NavItem = NavPage | NavFolder | NavSeparator | NavLink;
+
+export type Loader = {
+  /** Sidebar tree. */
+  tree: NavItem[];
+  /** Every page, including ones hidden from the sidebar. */
+  pages: DocPage[];
+  getPage(slug: string[]): DocPage | null;
+  /** Pages in reading order, for previous / next links. */
+  flat: NavPage[];
+  getAdjacent(slug: string[]): { prev: NavPage | null; next: NavPage | null };
+  /** Folders above a page in the sidebar tree, outermost first. */
+  getBreadcrumbs(slug: string[]): Breadcrumb[];
+};
+
+export type Breadcrumb = { title: string; href?: string };
+
+type Dir = {
+  path: string;
+  slug: string[];
+  pages: Map<string, string>;
+  dirs: Map<string, Dir>;
+  index?: string;
+  meta: FolderMeta;
+};
+
+const DEFAULT_ORDER = 999;
+
+export function humanizeName(name: string): string {
+  return name.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export function slugToHref(slug: string[]): string {
+  return slug.length === 0 ? "/docs" : `/docs/${slug.join("/")}`;
+}
+
+/** `guides/setup.mdx` → `["guides", "setup"]`; `guides/index.mdx` → `["guides"]`. */
+export function pathToSlug(file: string): string[] {
+  const parts = file.replace(/\.(mdx|md)$/i, "").split("/").filter(Boolean);
+  if (parts[parts.length - 1] === "index") parts.pop();
+  return parts;
+}
+
+/** Which file wins when two map to one slug: x.mdx, x.md, x/index.mdx, x/index.md. */
+function pathRank(file: string): number {
+  const isIndex = /(^|\/)index\.(mdx|md)$/i.test(file);
+  const isMd = file.endsWith(".md");
+  return (isIndex ? 2 : 0) + (isMd ? 1 : 0);
+}
+
+function resolveEntry(
+  entry: MetaEntry | undefined,
+  fallbackTitle: string
+): { title: string; order: number; hidden: boolean } {
+  if (entry === undefined) {
+    return { title: fallbackTitle, order: DEFAULT_ORDER, hidden: false };
+  }
+  if (typeof entry === "string") {
+    return { title: entry, order: DEFAULT_ORDER, hidden: false };
+  }
+  return {
+    title: entry.title ?? fallbackTitle,
+    order: entry.order ?? DEFAULT_ORDER,
+    hidden: entry.hidden ?? false,
+  };
+}
+
+function byOrderThenTitle(a: NavItem, b: NavItem): number {
+  return a.order - b.order || a.title.localeCompare(b.title);
+}
+
+function newDir(path: string, slug: string[]): Dir {
+  return { path, slug, pages: new Map(), dirs: new Map(), meta: { entries: {} } };
+}
+
+function dirFor(root: Dir, parts: string[]): Dir {
+  let dir = root;
+  for (const part of parts) {
+    let child = dir.dirs.get(part);
+    if (!child) {
+      const path = dir.path ? `${dir.path}/${part}` : part;
+      child = newDir(path, [...dir.slug, part]);
+      dir.dirs.set(part, child);
+    }
+    dir = child;
+  }
+  return dir;
+}
+
+type IconOf = (file: string) => string | undefined;
+
+function buildTree(dir: Dir, iconOf: IconOf): NavItem[] {
+  const { meta } = dir;
+  const items: NavItem[] = [];
+
+  for (const [name, child] of dir.dirs) {
+    const entry = resolveEntry(
+      meta.entries[name],
+      child.meta.title ?? humanizeName(name)
+    );
+    const children = buildTree(child, iconOf);
+    const folder: NavFolder = {
+      type: "folder",
+      id: child.path,
+      name,
+      title: entry.title,
+      order: entry.order,
+      hidden: entry.hidden,
+      children,
+    };
+    if (child.index) {
+      folder.href = slugToHref(child.slug);
+      folder.slug = child.slug;
+    }
+    if (child.meta.root) folder.root = true;
+    if (child.meta.defaultOpen) folder.defaultOpen = true;
+    const icon = child.meta.icon ?? (child.index ? iconOf(child.index) : undefined);
+    if (icon) folder.icon = icon;
+
+    if (!entry.hidden || children.some((c) => !c.hidden)) {
+      items.push(folder);
+    }
+  }
+
+  for (const [name, file] of dir.pages) {
+    const entry = resolveEntry(meta.entries[name], humanizeName(name));
+    const slug = [...dir.slug, name];
+    const page: NavPage = {
+      type: "page",
+      name,
+      title: entry.title,
+      href: slugToHref(slug),
+      slug,
+      order: entry.order,
+      hidden: entry.hidden,
+    };
+    const icon = iconOf(file);
+    if (icon) page.icon = icon;
+    items.push(page);
+  }
+
+  items.sort(byOrderThenTitle);
+  return meta.pages ? applyPagesOrder(items, meta.pages) : items;
+}
+
+function applyPagesOrder(
+  items: NavItem[],
+  pages: NonNullable<FolderMeta["pages"]>
+): NavItem[] {
+  const byName = new Map(items.map((item) => [item.name, item]));
+  const listed = new Set(
+    pages.flatMap((p) => (p.type === "name" ? [p.name] : []))
+  );
+  const rest = items.filter((item) => !listed.has(item.name));
+  const result: NavItem[] = [];
+
+  pages.forEach((p, i) => {
+    if (p.type === "name") {
+      const item = byName.get(p.name);
+      if (item) result.push(item);
+    } else if (p.type === "rest") {
+      result.push(...rest);
+    } else if (p.type === "separator") {
+      result.push({
+        type: "separator",
+        name: `---${i}`,
+        title: p.title,
+        order: DEFAULT_ORDER,
+        hidden: false,
+      });
+    } else {
+      result.push({
+        type: "link",
+        name: `link-${i}`,
+        title: p.title,
+        href: p.href,
+        external: /^[a-z][a-z\d+.-]*:/i.test(p.href),
+        order: DEFAULT_ORDER,
+        hidden: false,
+      });
+    }
+  });
+
+  return result;
+}
+
+function flatten(items: NavItem[]): NavPage[] {
+  const result: NavPage[] = [];
+  for (const item of items) {
+    if (item.type === "separator" || item.type === "link") continue;
+    if (item.hidden) {
+      if (item.type === "folder") result.push(...flatten(item.children));
+      continue;
+    }
+    if (item.type === "page") {
+      result.push(item);
+      continue;
+    }
+    if (item.href && item.slug) {
+      result.push({
+        type: "page",
+        name: item.name,
+        title: item.title,
+        href: item.href,
+        slug: item.slug,
+        order: item.order,
+        hidden: false,
+        ...(item.icon ? { icon: item.icon } : {}),
+      });
+    }
+    result.push(...flatten(item.children));
+  }
+  return result;
+}
+
+/** The folders leading to the page or folder index with this slug. */
+function findTrail(items: NavItem[], key: string, trail: NavFolder[] = []): NavFolder[] | null {
+  for (const item of items) {
+    if (item.type === "page" && item.slug.join("/") === key) return trail;
+    if (item.type !== "folder") continue;
+    if (item.slug && item.slug.join("/") === key) return trail;
+    const found = findTrail(item.children, key, [...trail, item]);
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * Reads every file from the source once and builds the page lookup, sidebar
+ * tree and reading order. Throws on invalid frontmatter or meta.json, naming
+ * the file.
+ */
+export function createLoader(source: ContentSource): Loader {
+  const root = newDir("", []);
+  const bySlug = new Map<string, { file: string; rank: number }>();
+
+  for (const file of source.list()) {
+    const parts = file.path.split("/");
+    const base = parts.pop()!;
+    const dir = dirFor(root, parts);
+
+    if (file.type === "meta") {
+      const raw = source.read(file.path);
+      if (raw !== null) dir.meta = parseMeta(raw, source.locate(file.path));
+      continue;
+    }
+
+    const name = base.replace(/\.(mdx|md)$/i, "");
+    if (name === "index") {
+      if (!dir.index || pathRank(file.path) < pathRank(dir.index)) {
+        dir.index = file.path;
+      }
+    } else {
+      const existing = dir.pages.get(name);
+      if (!existing || pathRank(file.path) < pathRank(existing)) {
+        dir.pages.set(name, file.path);
+      }
+    }
+
+    const key = pathToSlug(file.path).join("/");
+    const rank = pathRank(file.path);
+    const current = bySlug.get(key);
+    if (!current || rank < current.rank) {
+      bySlug.set(key, { file: file.path, rank });
+    }
+  }
+
+  const pages = new Map<string, DocPage>();
+  for (const [key, { file }] of bySlug) {
+    const raw = source.read(file);
+    if (raw === null) continue;
+    const filePath = source.locate(file);
+    const { data, content } = matter(raw);
+    const frontmatter = parseFrontmatter(data, filePath);
+    const slug = pathToSlug(file);
+    pages.set(key, {
+      slug,
+      href: slugToHref(slug),
+      path: file,
+      filePath,
+      frontmatter: {
+        ...frontmatter,
+        title:
+          frontmatter.title ??
+          (slug.length > 0 ? humanizeName(slug[slug.length - 1]) : "Documentation"),
+      },
+      content,
+      lastModified: source.lastModified?.(file),
+    });
+  }
+
+  const byFile = new Map([...pages.values()].map((p) => [p.path, p]));
+  const tree = buildTree(root, (file) => byFile.get(file)?.frontmatter.icon);
+  const flat = flatten(tree);
+
+  return {
+    tree,
+    pages: [...pages.values()],
+    flat,
+    getPage: (slug) => pages.get((slug ?? []).join("/")) ?? null,
+    getAdjacent(slug) {
+      const key = slug.join("/");
+      const index = flat.findIndex((p) => p.slug.join("/") === key);
+      if (index === -1) return { prev: null, next: null };
+      return {
+        prev: index > 0 ? flat[index - 1] : null,
+        next: index < flat.length - 1 ? flat[index + 1] : null,
+      };
+    },
+    getBreadcrumbs(slug) {
+      const trail = findTrail(tree, slug.join("/")) ?? [];
+      return trail.map((folder) => (folder.href ? { title: folder.title, href: folder.href } : { title: folder.title }));
+    },
+  };
+}

@@ -1,0 +1,418 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "tw-animate-css";
+@import "./shadcn.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-source-serif);
+  --font-heading: var(--font-source-serif);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-callout-info: var(--callout-info);
+  --color-callout-tip: var(--callout-tip);
+  --color-callout-important: var(--callout-important);
+  --color-callout-warning: var(--callout-warning);
+  --color-callout-danger: var(--callout-danger);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* WCAG 2.1 AAA (1.4.6): normal text ≥7:1, UI boundaries ≥3:1 */
+:root {
+  --background: oklch(0.99 0.004 85);
+  --foreground: oklch(0.14 0.02 55);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.14 0.02 55);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.14 0.02 55);
+  --primary: oklch(0.14 0.02 55);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.006 85);
+  --secondary-foreground: oklch(0.14 0.02 55);
+  --muted: oklch(0.96 0.006 85);
+  --muted-foreground: oklch(0.32 0.02 55);
+  --accent: oklch(0.96 0.006 85);
+  --accent-foreground: oklch(0.14 0.02 55);
+  --destructive: oklch(0.45 0.18 27);
+  --border: oklch(0.62 0.02 55);
+  --input: oklch(0.62 0.02 55);
+  --ring: oklch(0.28 0.04 55);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.985 0.006 85);
+  --sidebar-foreground: oklch(0.14 0.02 55);
+  --sidebar-primary: oklch(0.14 0.02 55);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.96 0.006 85);
+  --sidebar-accent-foreground: oklch(0.14 0.02 55);
+  --sidebar-border: oklch(0.62 0.02 55);
+  --sidebar-ring: oklch(0.28 0.04 55);
+  --diff-add: oklch(0.5 0.13 150);
+  --diff-remove: oklch(0.5 0.17 27);
+  --callout-info: oklch(0.5 0.14 250);
+  --callout-tip: oklch(0.48 0.12 150);
+  --callout-important: oklch(0.5 0.17 300);
+  --callout-warning: oklch(0.52 0.12 65);
+  --callout-danger: oklch(0.5 0.18 27);
+}
+
+.dark {
+  --background: oklch(0.14 0.012 55);
+  --foreground: oklch(0.97 0.006 85);
+  --card: oklch(0.18 0.012 55);
+  --card-foreground: oklch(0.97 0.006 85);
+  --popover: oklch(0.18 0.012 55);
+  --popover-foreground: oklch(0.97 0.006 85);
+  --primary: oklch(0.97 0.006 85);
+  --primary-foreground: oklch(0.14 0.02 55);
+  --secondary: oklch(0.22 0.012 55);
+  --secondary-foreground: oklch(0.97 0.006 85);
+  --muted: oklch(0.22 0.012 55);
+  --muted-foreground: oklch(0.82 0.01 85);
+  --accent: oklch(0.22 0.012 55);
+  --accent-foreground: oklch(0.97 0.006 85);
+  --destructive: oklch(0.78 0.14 22);
+  --border: oklch(0.55 0.02 55);
+  --input: oklch(0.55 0.02 55);
+  --ring: oklch(0.88 0.02 85);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.18 0.012 55);
+  --sidebar-foreground: oklch(0.97 0.006 85);
+  --sidebar-primary: oklch(0.97 0.006 85);
+  --sidebar-primary-foreground: oklch(0.14 0.02 55);
+  --sidebar-accent: oklch(0.22 0.012 55);
+  --sidebar-accent-foreground: oklch(0.97 0.006 85);
+  --sidebar-border: oklch(0.55 0.02 55);
+  --sidebar-ring: oklch(0.88 0.02 85);
+  --diff-add: oklch(0.72 0.14 150);
+  --diff-remove: oklch(0.72 0.15 27);
+  --callout-info: oklch(0.76 0.12 250);
+  --callout-tip: oklch(0.76 0.13 150);
+  --callout-important: oklch(0.76 0.13 300);
+  --callout-warning: oklch(0.8 0.13 75);
+  --callout-danger: oklch(0.74 0.15 25);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  a:focus-visible {
+    @apply outline-none ring-[3px] ring-ring ring-offset-[3px] ring-offset-background;
+  }
+}
+
+@layer components {
+  /*
+   * Article prose — uses theme tokens in light AND dark (no prose-invert zinc grays).
+   * Theme tokens for readable prose in light and dark mode.
+   */
+  .folio-prose {
+    @apply prose max-w-[70ch] text-foreground;
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-lead: var(--foreground);
+    --tw-prose-links: var(--foreground);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-counters: var(--muted-foreground);
+    --tw-prose-bullets: var(--muted-foreground);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--foreground);
+    --tw-prose-quote-borders: var(--border);
+    --tw-prose-captions: var(--muted-foreground);
+    --tw-prose-kbd: var(--foreground);
+    --tw-prose-kbd-shadows: var(--border);
+    --tw-prose-code: var(--foreground);
+    --tw-prose-pre-code: var(--foreground);
+    --tw-prose-pre-bg: var(--muted);
+    --tw-prose-th-borders: var(--border);
+    --tw-prose-td-borders: var(--border);
+    @apply prose-headings:font-serif prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-foreground;
+    @apply prose-p:leading-[1.7] prose-p:text-foreground prose-p:mt-[1.5em];
+    @apply prose-li:leading-[1.7] prose-li:text-foreground;
+    @apply prose-td:text-foreground prose-th:text-foreground;
+    @apply prose-a:text-foreground prose-a:font-normal prose-a:underline prose-a:decoration-foreground prose-a:underline-offset-[3px] hover:prose-a:decoration-2;
+    @apply prose-blockquote:border-l-border prose-blockquote:text-foreground prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:leading-[1.7];
+    @apply prose-strong:text-foreground prose-code:text-foreground;
+    @apply prose-pre:bg-muted prose-pre:text-foreground prose-pre:border prose-pre:border-border;
+  }
+
+  /*
+   * Code blocks highlighted by shiki (lib/mdx/rehype-code.ts). Token colors
+   * are CSS variables; lib/mdx/code-themes.ts tunes them to 7:1 on --muted.
+   * Marked lines use --background, which keeps or raises that contrast.
+   */
+  .folio-code code {
+    display: inline-block;
+    min-width: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: inherit;
+  }
+  .folio-code .line {
+    display: inline-block;
+    min-width: 100%;
+    padding-inline: 1rem;
+  }
+  .folio-code span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+  }
+  .dark .folio-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+  .folio-code .line.highlighted,
+  .folio-code .line.focused {
+    background: var(--background);
+    box-shadow: inset 3px 0 0 var(--ring);
+  }
+  .folio-code .line.diff {
+    position: relative;
+    background: var(--background);
+  }
+  .folio-code .line.diff.add {
+    box-shadow: inset 3px 0 0 var(--diff-add);
+  }
+  .folio-code .line.diff.remove {
+    box-shadow: inset 3px 0 0 var(--diff-remove);
+  }
+  /* The +/- marks say what changed without relying on color (1.4.1). */
+  .folio-code .line.diff::before {
+    position: absolute;
+    left: 0.4rem;
+    color: var(--foreground);
+  }
+  .folio-code .line.diff.add::before {
+    content: "+";
+  }
+  .folio-code .line.diff.remove::before {
+    content: "-";
+  }
+  .folio-code .highlighted-word {
+    border-radius: 0.25rem;
+    background: var(--background);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .folio-code[data-line-numbers] code {
+    counter-reset: line;
+  }
+  .folio-code[data-line-numbers] .line {
+    padding-left: 0.5rem;
+  }
+  .folio-code[data-line-numbers] .line > :first-child::before,
+  .folio-code[data-line-numbers] .line:empty::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 2.5rem;
+    margin-right: 1rem;
+    padding-right: 0.5rem;
+    text-align: right;
+    color: var(--muted-foreground);
+    font-style: normal;
+    font-weight: normal;
+  }
+
+  /* <Steps>: numbered with a counter, joined by a line (components/docs/mdx/steps.tsx). */
+  .folio-steps {
+    counter-reset: step;
+    margin-left: 1rem;
+    border-left: 1px solid var(--border);
+    padding-left: 1.75rem;
+  }
+  .folio-step {
+    position: relative;
+    counter-increment: step;
+    padding-bottom: 1.5rem;
+  }
+  .folio-step:last-child {
+    padding-bottom: 0;
+  }
+  .folio-step::before {
+    content: counter(step);
+    position: absolute;
+    top: 0.1rem;
+    left: calc(-1.75rem - 0.875rem - 0.5px);
+    display: inline-flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .folio-step > :first-child {
+    margin-top: 0;
+  }
+
+  /*
+   * Twoslash type popups (lib/mdx/rehype-code.ts). They show on hover and
+   * on keyboard focus, and stay while the pointer is over them.
+   */
+  .folio-code .twoslash-hover {
+    position: relative;
+    border-bottom: 1px dotted var(--muted-foreground);
+  }
+  .folio-code .twoslash-hover:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+  .folio-code .twoslash-popup-container {
+    /* Placed by components/docs/twoslash-popups.tsx, outside the scroll box. */
+    position: fixed;
+    z-index: 40;
+    display: none;
+    width: max-content;
+    max-width: min(36rem, 80vw);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--muted);
+    padding: 0.375rem 0.625rem;
+    white-space: normal;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  }
+  .folio-code .twoslash-hover:hover .twoslash-popup-container,
+  .folio-code .twoslash-hover:focus .twoslash-popup-container,
+  .folio-code .twoslash-hover:focus-within .twoslash-popup-container {
+    display: block;
+  }
+  .folio-code .twoslash-hover.twoslash-dismissed .twoslash-popup-container {
+    display: none;
+  }
+  .folio-code .twoslash-popup-docs,
+  .folio-code .twoslash-popup-docs-tags {
+    margin-top: 0.375rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.375rem;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+  }
+  .folio-code .twoslash-error {
+    text-decoration: underline wavy var(--callout-danger);
+  }
+  .folio-code .twoslash-error-line,
+  .folio-code .twoslash-tag-line {
+    display: block;
+    margin: 0.25rem 0;
+    border-left: 3px solid var(--callout-danger);
+    padding-left: 0.5rem;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    white-space: pre-wrap;
+  }
+  .folio-code .twoslash-block {
+    display: block;
+  }
+  .folio-code .twoslash-popup-container .line {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    white-space: pre-wrap;
+  }
+  .folio-code .twoslash-meta-line {
+    display: block;
+  }
+  /* `// ^?` results: always shown, on the line below the token. */
+  .folio-code .line:has(.twoslash-query-persisted) {
+    padding-bottom: 2.25em;
+  }
+  .folio-code .twoslash-query-persisted .twoslash-popup-container {
+    position: absolute;
+    top: calc(100% + 0.25em);
+    left: 0;
+    z-index: 10;
+    display: block;
+    box-shadow: none;
+  }
+  .folio-code .twoslash-popup-arrow {
+    display: none;
+  }
+
+  /* KaTeX display math scrolls instead of overflowing on narrow screens. */
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+  }
+}
+
+/*
+ * Set before paint by the banner script (components/banner.tsx). Outside
+ * any layer so it beats the banner's `flex` utility.
+ */
+[data-banner-hidden] .folio-banner {
+  display: none;
+}
