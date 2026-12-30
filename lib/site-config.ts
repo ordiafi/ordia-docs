@@ -70,7 +70,7 @@ export const siteConfig: {
   tagline: "Accounting, finance, lending and Web3 on one ledger.",
   description:
     "Guides and reference for Ordia Finance: invoicing, banking, payroll, tax, lending and Web3, all posted to a single immutable double-entry ledger.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://docs.ordia.finance",
   theme: "paper",
   layout: "notebook",
   links: [
