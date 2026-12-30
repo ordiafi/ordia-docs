@@ -4,6 +4,9 @@ import type { ComponentProps, ComponentPropsWithoutRef } from "react";
 import { MdxAd } from "@/components/ads/mdx-ad";
 import { Accordion, Accordions } from "@/components/docs/mdx/accordion";
 import { Callout } from "@/components/docs/mdx/callout";
+import { APIEndpoint } from "@/components/docs/api/endpoint";
+import { APIPlayground } from "@/components/docs/api/playground";
+import { APISchema } from "@/components/docs/api/schema-view";
 import { Card, Cards } from "@/components/docs/mdx/cards";
 import { CodeBlock } from "@/components/docs/mdx/code-block";
 import { CodeGroup } from "@/components/docs/mdx/code-group";
@@ -37,7 +40,7 @@ function Code({
   return (
     <code
       className={cn(
-        "rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em] text-foreground",
+        "rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em] text-foreground [overflow-wrap:anywhere]",
         className
       )}
       {...props}
@@ -87,6 +90,16 @@ function createMdxComponents(t: Translate, base: string): MDXComponents {
     required: t("required"),
     deprecated: t("deprecated"),
     none: t("none"),
+  };
+  const schemaLabels = {
+    required: t("required"),
+    deprecated: t("deprecated"),
+    readOnly: t("apiReadOnly"),
+    writeOnly: t("apiWriteOnly"),
+    oneOf: t("apiOneOf"),
+    circular: t("apiCircular"),
+    default: t("typeDefault"),
+    properties: (count: number) => t("apiProperties", { count }),
   };
   return {
     h1: ({ children, ...props }) => (
@@ -177,6 +190,11 @@ function createMdxComponents(t: Translate, base: string): MDXComponents {
     Accordion,
     Accordions,
     Callout: (props) => <Callout {...props} labels={calloutLabels} />,
+    APIEndpoint: (props: ComponentProps<typeof APIEndpoint>) => (
+      <APIEndpoint {...props} labels={{ deprecated: t("apiDeprecated"), channel: t("apiChannel") }} />
+    ),
+    APIPlayground,
+    APISchema: (props: ComponentProps<typeof APISchema>) => <APISchema {...props} labels={schemaLabels} />,
     Card: ({ href, ...props }: ComponentProps<typeof Card>) => (
       <Card href={href ? localizeHref(href, base) : href} {...props} />
     ),
@@ -186,7 +204,8 @@ function createMdxComponents(t: Translate, base: string): MDXComponents {
     Files,
     Folder,
     GithubInfo,
-    InlineTOC: (props) => <InlineTOC title={t("onThisPage")} {...props} />,
+    // Not "On this page": that names the table of contents beside the article.
+    InlineTOC: (props) => <InlineTOC title={t("contents")} {...props} />,
     Mermaid,
     Step,
     Steps,

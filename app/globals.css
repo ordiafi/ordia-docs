@@ -1,9 +1,16 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 @import "./shadcn.css";
+@import "./prose.css";
+@import "./themes.css";
 
 @custom-variant dark (&:is(.dark *));
+
+/* WCAG 1.4.8 (AAA): line spacing of at least 1.5 within paragraphs, small text included. */
+@theme {
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -164,43 +171,28 @@
   a:focus-visible {
     @apply outline-none ring-[3px] ring-ring ring-offset-[3px] ring-offset-background;
   }
+  /*
+   * Forced colors (Windows High Contrast and similar): the system drops box
+   * shadows and backgrounds, so focus rings and "current" highlights would
+   * vanish. Draw them with outlines and underlines in the reader's colors.
+   */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 3px solid Highlight !important;
+      outline-offset: 2px;
+    }
+    [aria-current="page"],
+    [aria-current="true"],
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [data-selected] {
+      text-decoration: underline 2px;
+      text-underline-offset: 4px;
+    }
+  }
 }
 
 @layer components {
-  /*
-   * Article prose — uses theme tokens in light AND dark (no prose-invert zinc grays).
-   * Theme tokens for readable prose in light and dark mode.
-   */
-  .folio-prose {
-    @apply prose max-w-[70ch] text-foreground;
-    --tw-prose-body: var(--foreground);
-    --tw-prose-headings: var(--foreground);
-    --tw-prose-lead: var(--foreground);
-    --tw-prose-links: var(--foreground);
-    --tw-prose-bold: var(--foreground);
-    --tw-prose-counters: var(--muted-foreground);
-    --tw-prose-bullets: var(--muted-foreground);
-    --tw-prose-hr: var(--border);
-    --tw-prose-quotes: var(--foreground);
-    --tw-prose-quote-borders: var(--border);
-    --tw-prose-captions: var(--muted-foreground);
-    --tw-prose-kbd: var(--foreground);
-    --tw-prose-kbd-shadows: var(--border);
-    --tw-prose-code: var(--foreground);
-    --tw-prose-pre-code: var(--foreground);
-    --tw-prose-pre-bg: var(--muted);
-    --tw-prose-th-borders: var(--border);
-    --tw-prose-td-borders: var(--border);
-    @apply prose-headings:font-serif prose-headings:font-medium prose-headings:tracking-tight prose-headings:text-foreground;
-    @apply prose-p:leading-[1.7] prose-p:text-foreground prose-p:mt-[1.5em];
-    @apply prose-li:leading-[1.7] prose-li:text-foreground;
-    @apply prose-td:text-foreground prose-th:text-foreground;
-    @apply prose-a:text-foreground prose-a:font-normal prose-a:underline prose-a:decoration-foreground prose-a:underline-offset-[3px] hover:prose-a:decoration-2;
-    @apply prose-blockquote:border-l-border prose-blockquote:text-foreground prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:leading-[1.7];
-    @apply prose-strong:text-foreground prose-code:text-foreground;
-    @apply prose-pre:bg-muted prose-pre:text-foreground prose-pre:border prose-pre:border-border;
-  }
-
   /*
    * Code blocks highlighted by shiki (lib/mdx/rehype-code.ts). Token colors
    * are CSS variables; lib/mdx/code-themes.ts tunes them to 7:1 on --muted.

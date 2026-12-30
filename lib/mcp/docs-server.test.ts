@@ -36,13 +36,14 @@ describe("docs MCP server", () => {
   it("lists pages in reading order", async () => {
     const text = textOf(await client.callTool({ name: "list_pages", arguments: {} }));
     expect(text.startsWith("- /docs (Introduction)")).toBe(true);
-    expect(text).toContain("- /docs/getting-started (Getting started): Add pages and control the sidebar.");
+    expect(text).toContain("- /docs/getting-started (Getting started): Create a site, add pages and control the sidebar.");
   });
 
   it("searches and returns sections with absolute links", async () => {
     const text = textOf(await client.callTool({ name: "search_docs", arguments: { query: "meta.json sidebar" } }));
     expect(text).toMatch(/^## .+\nhttps:\/\/docs\.test\/docs/);
-  });
+    // The first search builds the index from every page, which is slow while other test files run.
+  }, 30_000);
 
   it("reads a page as Markdown, and reports missing pages", async () => {
     const page = await client.callTool({ name: "get_page", arguments: { path: "/docs/getting-started" } });

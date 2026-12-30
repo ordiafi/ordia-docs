@@ -16,9 +16,11 @@ import {
 } from "react";
 import { useI18n, useT } from "@/components/i18n-provider";
 import { focusRing, touchTarget } from "@/lib/a11y";
-import { createBuiltinSearch } from "@/lib/search/builtin";
+import { loadViewer } from "@/components/docs/viewer";
+import { createAlgoliaSearch, type AlgoliaConfig } from "@/lib/search/algolia";
+import { createBuiltinSearch, createOramaSearch } from "@/lib/search/builtin";
 import { highlight, queryTerms } from "@/lib/search/highlight";
-import type { SearchProvider, SearchResult } from "@/lib/search/types";
+import type { SearchIndex, SearchProvider, SearchResult } from "@/lib/search/types";
 import { useLocalStorage } from "@/lib/use-local-storage";
 import { cn } from "@/lib/utils";
 
@@ -35,40 +37,61 @@ export function useSearch() {
   return useContext(SearchContext);
 }
 
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
+/**
+ * Pages only this reader may open are not in a hosted index: search them
+ * in the browser and list them after the hosted results.
+ */
+function withExtraPages(
+  hosted: SearchProvider,
+  lang: string,
+  extra?: () => Promise<SearchIndex | null | undefined>
+): SearchProvider {
+  if (!extra) return hosted;
+  const own = createOramaSearch(async () => (await extra().catch(() => null)) ?? { version: 1, pages: [] }, lang);
+  return {
+    async query(query, options) {
+      const [main, more] = await Promise.all([hosted.query(query, options), own.query(query, options).catch(() => [])]);
+      const seen = new Set(main.map((result) => result.id));
+      return [...main, ...more.filter((result) => !seen.has(result.id))];
+    },
+  };
 }
 
 /**
- * Search dialog plus its shortcuts: ⌘K / Ctrl K anywhere, and `/` when
- * focus is not in a text field.
+ * Search dialog plus its shortcut, ⌘K / Ctrl K anywhere. There is no
+ * single-key shortcut such as `/`: it would fire for speech-input and
+ * keyboard-macro users by accident (WCAG 2.1.4).
  */
 export function SearchProviderRoot({
   children,
   provider,
   indexUrl,
+  personalized = false,
+  algolia,
 }: {
   children: ReactNode;
   provider?: SearchProvider;
+  /** Search Algolia instead of the built-in index (lib/search/algolia.ts). */
+  algolia?: AlgoliaConfig | null;
   /** Where the built-in search loads its index; each language has its own. */
   indexUrl?: string;
+  /** Some pages are not public: search them too when this reader may. */
+  personalized?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const { lang } = useI18n();
-  const engine = useMemo(() => provider ?? createBuiltinSearch(indexUrl, lang), [provider, indexUrl, lang]);
+  const engine = useMemo(() => {
+    if (provider) return provider;
+    const extra = personalized ? () => loadViewer(lang).then((data) => data?.index) : undefined;
+    if (algolia) return withExtraPages(createAlgoliaSearch(algolia, lang), lang, extra);
+    return createBuiltinSearch(indexUrl, lang, extra);
+  }, [provider, indexUrl, lang, personalized, algolia]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((value) => !value);
-      } else if (event.key === "/" && !isTyping(event.target) && !event.metaKey && !event.ctrlKey) {
-        event.preventDefault();
-        setOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -329,7 +352,14 @@ function SearchPopup({ engine, onClose }: { engine: SearchProvider; onClose: () 
         </Dialog.Close>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
+      {/* Scrolls with the arrow keys from the search box too; focusable for
+          keyboards that Tab here (WCAG 2.1.1). */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={hasQuery ? t("searchResults") : t("recentSearches")}
+        className={cn("min-h-0 flex-1 overflow-y-auto p-2", focusRing, "rounded-none focus-visible:ring-inset focus-visible:ring-offset-0")}
+      >
         {!hasQuery && recent.length > 0 ? (
           <p id={`${baseId}-recent`} className="px-3 pt-2 pb-1 text-sm font-medium text-muted-foreground">
             {t("recent")}

@@ -1,17 +1,11 @@
 import { icons } from "lucide-react";
 import type { ReactNode } from "react";
-import type { NavItem } from "@/lib/source/loader";
+import { iconKey } from "@/lib/icon-key";
+import type { SidebarItem } from "@/lib/nav-tree";
 
-/** `book-open`, `book_open` or `BookOpen` → `BookOpen`. */
-export function iconKey(name: string): string {
-  return name
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((part) => part[0].toUpperCase() + part.slice(1))
-    .join("");
-}
+export { iconKey };
 
-function collect(items: NavItem[], names: Set<string>) {
+function collect(items: SidebarItem[], names: Set<string>) {
   for (const item of items) {
     if ((item.type === "page" || item.type === "folder") && item.icon) names.add(item.icon);
     if (item.type === "folder") collect(item.children, names);
@@ -23,7 +17,7 @@ function collect(items: NavItem[], names: Set<string>) {
  * so the client bundle only carries the icons a site uses. Unknown names
  * are skipped.
  */
-export function resolveIcons(tree: NavItem[], extra: (string | undefined)[] = []) {
+export function resolveIcons(tree: SidebarItem[], extra: (string | undefined)[] = []) {
   const names = new Set<string>();
   collect(tree, names);
   for (const name of extra) if (name) names.add(name);

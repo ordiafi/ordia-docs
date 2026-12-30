@@ -11,11 +11,17 @@
 !.yarn/versions
 
 # testing
+/test-results/
+/playwright-report/
+/blob-report/
 /coverage
 
 # next.js
 /.next/
 /out/
+
+# Folio: compiled MDX and pulled content sources
+/.folio-cache/
 
 # production
 /build

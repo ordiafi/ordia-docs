@@ -7,10 +7,13 @@ import { I18nProvider } from "@/components/i18n-provider";
 import { SearchProviderRoot } from "@/components/search/search-dialog";
 import { SkipLink } from "@/components/skip-link";
 import { ThemeProvider } from "@/components/theme-provider";
+import { isPersonalized } from "@/lib/docs-gated";
 import { docsBase, hasLanguageRoutes, textDirection } from "@/lib/i18n";
 import { getMessages } from "@/lib/i18n/messages";
+import { algoliaConfig } from "@/lib/search/algolia";
 import { ogImageHref } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
+import { themeAttribute } from "@/lib/themes";
 import "@/app/globals.css";
 
 const geistSans = Geist({
@@ -45,13 +48,13 @@ export const siteMetadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     url: "/",
-    images: [ogImageHref("/")],
+    images: [{ url: ogImageHref("/"), alt: siteConfig.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [ogImageHref("/")],
+    images: [{ url: ogImageHref("/"), alt: siteConfig.name }],
   },
 };
 
@@ -72,6 +75,7 @@ export function RootDocument({ lang, children }: { lang: string; children: React
     <html
       lang={lang}
       dir={dir}
+      data-folio-theme={themeAttribute(siteConfig.theme)}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
     >
@@ -81,7 +85,11 @@ export function RootDocument({ lang, children }: { lang: string; children: React
         <Banner banner={siteConfig.banner} label={messages.announcement} dismissLabel={messages.dismissAnnouncement} />
         <ThemeProvider>
           <I18nProvider value={{ lang, dir, docsHref: docsBase(lang), messages }}>
-            <SearchProviderRoot indexUrl={hasLanguageRoutes() ? `/api/search-index/${lang}` : "/api/search"}>
+            <SearchProviderRoot
+              indexUrl={hasLanguageRoutes() ? `/api/search-index/${lang}` : "/api/search"}
+              personalized={isPersonalized(lang)}
+              algolia={algoliaConfig()}
+            >
               {children}
             </SearchProviderRoot>
           </I18nProvider>
