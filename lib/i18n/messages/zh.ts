@@ -18,6 +18,7 @@ export const zh: Translation = {
   next: "下一页",
   pageNavigation: "页面导航",
   lastUpdated: "最后更新于",
+  builtWith: "基于",
   editPage: "在 GitHub 上编辑此页",
   notTranslated: "此页面尚无{language}版本，因此以{original}显示。",
   language: "语言",

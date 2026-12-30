@@ -1,5 +1,6 @@
 import { SquarePen } from "lucide-react";
 import { DocFeedback } from "@/components/docs/doc-feedback";
+import { FolioCredit } from "@/components/folio-credit";
 import { contentConfig } from "@/lib/content-config";
 import { editorEnabled } from "@/lib/editor/enabled";
 import type { DocPage } from "@/lib/docs";
@@ -8,7 +9,7 @@ import { createTranslator } from "@/lib/i18n/messages";
 import { isFeedbackEnabled } from "@/lib/feedback/send";
 import { siteConfig } from "@/lib/site-config";
 
-/** Last updated date, "Edit on GitHub" and page feedback. */
+/** Last updated date, "Edit on GitHub", page feedback and the Folio credit. */
 export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; lang?: string }) {
   const { repo } = siteConfig;
   const t = createTranslator(lang);
@@ -21,7 +22,6 @@ export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; 
   // Under `npm run edit`: open the page in the editor.
   const localEdit = editorEnabled() ? `/edit/${doc.path}` : null;
 
-  if (!editUrl && !localEdit && !updated && !feedback) return null;
 
   return (
     <footer className="mt-12 space-y-6 border-t border-border pt-6">
@@ -64,6 +64,7 @@ export function DocFooter({ doc, lang = i18n.defaultLanguage }: { doc: DocPage; 
         </div>
       ) : null}
       {feedback ? <DocFeedback url={doc.href} /> : null}
+      <FolioCredit lang={lang} />
     </footer>
   );
 }

@@ -17,6 +17,7 @@ export const ja: Translation = {
   next: "次へ",
   pageNavigation: "ページナビゲーション",
   lastUpdated: "最終更新日",
+  builtWith: "使用ツール:",
   editPage: "このページを GitHub で編集",
   notTranslated: "このページはまだ{language}に翻訳されていないため、{original}で表示しています。",
   language: "言語",

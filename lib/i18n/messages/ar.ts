@@ -17,6 +17,7 @@ export const ar: Translation = {
   next: "التالي",
   pageNavigation: "التنقل بين الصفحات",
   lastUpdated: "آخر تحديث",
+  builtWith: "صُنع باستخدام",
   editPage: "تعديل هذه الصفحة على GitHub",
   notTranslated: "هذه الصفحة غير متوفرة بعد باللغة {language}، لذا تُعرض باللغة {original}.",
   language: "اللغة",

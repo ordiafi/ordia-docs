@@ -22,6 +22,7 @@ export const en = {
   next: "Next",
   pageNavigation: "Page navigation",
   lastUpdated: "Last updated",
+  builtWith: "Built with",
   editPage: "Edit this page on GitHub",
   notTranslated: "This page is not available in {language} yet, so it is shown in {original}.",
   language: "Language",

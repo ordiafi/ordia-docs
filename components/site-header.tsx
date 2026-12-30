@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/docs/theme-toggle";
+import { FolioCredit } from "@/components/folio-credit";
 import { FolioLogo } from "@/components/folio-logo";
 import { SearchButton } from "@/components/search/search-button";
 import { SiteLinks } from "@/components/site-links";
@@ -54,9 +55,7 @@ export function SiteFooter() {
           })}
         </ul>
       </nav>
-      <p className="text-center text-sm text-muted-foreground">
-        {siteConfig.name} — write once, read beautifully.
-      </p>
+      <FolioCredit className="text-center" />
     </footer>
   );
 }

@@ -17,6 +17,7 @@ export const es: Translation = {
   next: "Siguiente",
   pageNavigation: "Navegación entre páginas",
   lastUpdated: "Última actualización:",
+  builtWith: "Hecho con",
   editPage: "Editar esta página en GitHub",
   notTranslated: "Esta página aún no está disponible en {language}, por eso se muestra en {original}.",
   language: "Idioma",
