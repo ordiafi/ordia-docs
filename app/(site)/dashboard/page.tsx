@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata = {
   title: "Workspace",
-  description: "Manage your Folio workspace",
+  description: "Manage your Ordia docs workspace",
 };
 
 const code = "rounded bg-muted px-1.5 py-0.5 font-mono text-sm";

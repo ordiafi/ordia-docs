@@ -8,7 +8,7 @@ export const en = {
   // Page frame
   skipToContent: "Skip to main content",
   newTab: "(opens in a new tab)",
-  docsTitle: "Knowledge",
+  docsTitle: "Docs",
   siteHeader: "Site",
   openNavigation: "Open navigation",
   sections: "Sections",
@@ -129,7 +129,7 @@ export const en = {
   // Page not found
   notFoundTitle: "Page not found",
   notFoundText: "This page does not exist or may have moved. Try the knowledge base or return home.",
-  knowledgeBase: "Knowledge base",
+  knowledgeBase: "Docs",
   home: "Home",
 
   // API reference

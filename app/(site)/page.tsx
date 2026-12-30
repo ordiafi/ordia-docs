@@ -7,16 +7,16 @@ import { siteConfig } from "@/lib/site-config";
 
 const pillars = [
   {
-    title: "Beautiful writing",
-    body: "Typography and spacing that let your words breathe—so ideas land with clarity.",
+    title: "User guides",
+    body: "Set up your books, send e-invoices, run payroll and close the month, step by step.",
   },
   {
-    title: "Organized knowledge",
-    body: "Structure that scales from a single guide to a full library, without losing the thread.",
+    title: "Developer reference",
+    body: "The API, webhooks, SDKs and the ordia CLI, with examples you can run.",
   },
   {
-    title: "A calm read",
-    body: "Focused layouts, thoughtful navigation, and nothing competing with the page.",
+    title: "Self-hosting",
+    body: "Run Ordia on your own servers or cloud with Docker Compose, Helm or Dokploy.",
   },
 ];
 
@@ -30,7 +30,7 @@ export default function HomePage() {
       <main id="main-content" tabIndex={-1} className="flex-1">
         <section className="mx-auto max-w-5xl px-6 pb-20 pt-24 md:pt-32">
           <p className="text-sm font-medium tracking-wide text-foreground uppercase">
-            Documentation, refined
+            Ordia Finance documentation
           </p>
           <h1 className="mt-4 max-w-3xl font-serif text-4xl font-medium leading-[1.15] tracking-tight text-balance text-foreground md:text-5xl lg:text-6xl">
             {siteConfig.tagline}
@@ -40,7 +40,7 @@ export default function HomePage() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/docs" className={buttonVariants({ size: "lg" })}>
-              Open Folio
+              Read the docs
             </Link>
           </div>
         </section>

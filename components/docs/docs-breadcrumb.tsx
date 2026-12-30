@@ -14,13 +14,13 @@ import type { Breadcrumb as Crumb } from "@/lib/source/loader";
 const target = "inline-flex min-h-11 min-w-11 items-center justify-center";
 
 /**
- * Knowledge › folder › … › page, with folder titles from the sidebar tree.
+ * Docs › folder › … › page, with folder titles from the sidebar tree.
  * Folders without an index page are shown as plain text.
  */
 export function DocsBreadcrumb({
   title,
   crumbs,
-  home = { title: "Knowledge", href: "/docs" },
+  home = { title: "Docs", href: "/docs" },
   label = "Breadcrumb",
 }: {
   title: string;

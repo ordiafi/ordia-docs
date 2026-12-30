@@ -66,10 +66,10 @@ export const siteConfig: {
   /** A graph of the docs and their links at /docs/graph, linked from the sidebar. */
   graph: boolean;
 } = {
-  name: "Folio",
-  tagline: "A home for everything worth documenting.",
+  name: "Ordia",
+  tagline: "Accounting, finance, lending and Web3 on one ledger.",
   description:
-    "Folio is documentation for teams who care about clarity—beautiful writing, organized knowledge, and a calm reading experience.",
+    "Guides and reference for Ordia Finance: invoicing, banking, payroll, tax, lending and Web3, all posted to a single immutable double-entry ledger.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   theme: "paper",
   layout: "notebook",

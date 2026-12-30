@@ -3,6 +3,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { packageDir } from "@/lib/package-dir";
 import { origin } from "@/lib/seo";
+import { ORDIA_MARK_PATHS } from "@/components/ordia-mark";
 import { siteConfig } from "@/lib/site-config";
 import { THEME_IMAGE_COLORS } from "@/lib/themes";
 
@@ -45,8 +46,15 @@ export async function renderImage(page: ImageText): Promise<Uint8Array> {
           fontFamily: "Source Serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "baseline", gap: 24, fontSize: 34 }}>
-          <span style={{ fontWeight: 600 }}>{siteConfig.name}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 24, fontSize: 34 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <svg width="44" height="44" viewBox="0 0 32 32" fill={COLORS.foreground}>
+              {ORDIA_MARK_PATHS.map((p) => (
+                <path key={p.d} d={p.d} transform={`translate(0 ${p.dy})`} />
+              ))}
+            </svg>
+            <span style={{ fontWeight: 600 }}>{siteConfig.name}</span>
+          </div>
           {page.section ? <span style={{ color: COLORS.muted }}>{page.section}</span> : null}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
